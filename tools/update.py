@@ -31,9 +31,13 @@ def git(*args, **kw):
 
 git('pull', '-q', '--ff-only', 'origin', 'main')
 (repo / 'index.html').write_text(out, encoding='utf-8')
-if not git('status', '--porcelain', 'index.html', capture_output=True).stdout:
+pron = Path(sys.argv[1]).with_name('pron.js')
+if not pron.exists():
+    sys.exit('Нет файла pron.js рядом со страницей')
+(repo / 'pron.js').write_bytes(pron.read_bytes())
+if not git('status', '--porcelain', 'index.html', 'pron.js', capture_output=True).stdout:
     sys.exit(print('Изменений нет, сайт уже свежий.'))
-git('add', 'index.html')
+git('add', 'index.html', 'pron.js')
 git('-c', 'user.name=raaiprosystem', '-c', 'user.email=raaiprosystem@users.noreply.github.com', 'commit', '-qm', 'Обновление словарика')
 auth = base64.b64encode(f'x-access-token:{token}'.encode()).decode()
 env = dict(os.environ, GIT_CONFIG_COUNT='1', GIT_CONFIG_KEY_0='http.extraHeader', GIT_CONFIG_VALUE_0='Authorization: Basic ' + auth)
